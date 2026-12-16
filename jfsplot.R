@@ -1,4 +1,50 @@
 # JFS plot
+# This is a function to plot the JFS. It is currently restricted to two dimensions
+# and assumes the outcome measures are recruitment and retention
+
+# definitive_n: Sample size needed for future trial
+# rec_window: The recruitment window (in months) to recruit the definitive trial sample
+# recmeasure: Whether recruitment is measured as a proportion or rate
+# enrollable: If recmeasure = "proportion" this is the denominator, i.e., the total number of subjects who can be enrolled
+# fill: True to fill the JFS plot area with color
+# points: True to add specific F(easible) and I(nfeasible) points to the plot
+# Fpt: The coordinates the the F(easible) representative point
+# Ipt: The coordinates the the I(neasible) representative point
+# retlim: Retention x-axis limits
+# reclim: Recruitment y-axis limits
+
+
+# EXAMPLE: This function call creates the plot shown in the talk
+# It adds an infeasible boundary based on 
+# jfsplot(definitive_n = 165, 
+#         rec_window = 36,
+#         recmeasure = "rate",
+#         fill = TRUE, 
+#         retlim = c(0.3,1),
+#         reclim = c(3,10),
+#         points = TRUE, 
+#         Fpt = c(0.8, 5.75),
+#         Ipt = c(0.7, 5.17),
+#         infeasible = TRUE,
+#         infeasible_n = 130)
+
+# This would be a way to plot the feasibility boundary if recrtuiment was measured as a proportion
+# Here we believe the total number of people we could contact would be 500
+# jfsplot(definitive_n = 165, 
+#         rec_window = NULL,
+#         recmeasure = "proportion", 
+#         enrollable = 500,
+#         fill = TRUE, 
+#         points = TRUE,
+#         Fpt = c(0.8, 0.414), 
+#         Ipt = c(0.70, 0.372), 
+#         retlim = c(0.25,1), 
+#         reclim = c(0,1), 
+#         infeasible = TRUE,
+#         infeasible_n = 130, 
+#         scatterplotdata = NULL)
+
+
 
 jfsplot <- function(definitive_n = NULL, rec_window = NULL,
                     recmeasure = "proportion", enrollable = NULL ,fill = TRUE, points = FALSE,
@@ -186,7 +232,7 @@ jfsplot <- function(definitive_n = NULL, rec_window = NULL,
         
       }
       if (!is.null(Ipt)){
-        annotate("point",
+        plotboundary <- plotboundary + annotate("point",
                  x = Ipt[1], y = Ipt[2],
                  size = 4, shape = 17)
       }
