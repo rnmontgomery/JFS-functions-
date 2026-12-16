@@ -3,6 +3,17 @@
 # JFS points
 # helper function to easily pick representative points on the JFS or infeasible boundary
 
+# definitive_n: Sample size needed for future trial
+# rec_window: The recruitment window (in months) to recruit the definitive trial sample
+# recmeasure: Whether recruitment is measured as a proportion or rate
+# enrollable: If recmeasure = "proportion" this is the denominator, i.e., the total number of subjects who can be enrolled
+# Finput: User specified F input of "rate", "retention" or "proportion"
+# Fvalue: User specified F value
+# Iinput: User specified I input of "rate", "retention" or "proportion"
+# Ivalue: User specified I value
+# infeasible_n: Sample size for an infeasible trial
+# infeasible_delay: Length of time an infeasible trial would take to recruit
+
 
 
 # This function provides the F and I points used in the talk example
