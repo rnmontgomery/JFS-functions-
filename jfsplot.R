@@ -166,7 +166,7 @@ jfsplot <- function(definitive_n = NULL, rec_window = NULL,
           data = scatterplotdata,
           aes(x = retention, y = recruitment),
           inherit.aes = FALSE,
-          size = 0.3
+          shape = "."
         )
     }
     
@@ -243,7 +243,7 @@ jfsplot <- function(definitive_n = NULL, rec_window = NULL,
             data = scatterplotdata,
             aes(x = retention, y = recruitment),
             inherit.aes = FALSE,
-            size = 0.3
+            shape = "."
           )
       }
       
