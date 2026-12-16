@@ -1,14 +1,37 @@
 
+
+# JFS points
+# helper function to easily pick representative points on the JFS or infeasible boundary
+
+
+
+# This function provides the F and I points used in the talk example
+# jfspoints(definitive_n = 165,
+#           rec_window = 36,
+#           recmeasure = "rate", 
+#           enrollable = NULL,
+#           infeasible_n = 130)
+# 
+# # For proportions with 500 enrollable participants
+# 
+# jfspoints(definitive_n = 165, 
+#           rec_window = NULL,
+#           recmeasure = "proportion", 
+#           enrollable = 500, 
+#           infeasible_n = 130)
+
+
 jfspoints <- function(definitive_n = NULL, rec_window = NULL,
-                    recmeasure = "proportion", enrollable = NULL,
-                    Finput = NULL, Fvalue = NULL, Iinput = NULL, Ivalue = NULL,
-                    infeasible_n = NULL, infeasible_enrollable = NULL){
+                      recmeasure = "proportion", enrollable = NULL,
+                      Finput = NULL, Fvalue = NULL, Iinput = NULL, Ivalue = NULL,
+                      infeasible_n = NULL, infeasible_delay = NULL){
   
   retention <- (1:1000)/1000
   retentionrev <- rev(retention)
   
   results <- list()
-  
+  if (!is.null(infeasible_n) && !is.null(infeasible_delay))
+    stop("Only one of 'infeasible_n' or 'infeasible_delay' can be given.")
   
   if (!is.null(infeasible_n)){
     if (infeasible_n >= definitive_n){
@@ -17,124 +40,12 @@ jfspoints <- function(definitive_n = NULL, rec_window = NULL,
   }
   definitive_n <- ceiling(definitive_n/retention)
   
+  if (!is.null(infeasible_n)){
+  infeasible_n <-  ceiling(infeasible_n/retention)
+  }
   if (recmeasure == "rate"){
     
-  Feasible <- data.frame(retention, rate = definitive_n/rec_window)
-  
-  if (is.null(Finput)){
-    
-    Feasible_points <- data.frame(F_retentionpt = c(Feasible[Feasible$retention == 0.5,1],
-                                                     Feasible[Feasible$retention == 0.6,1],
-                                                     Feasible[Feasible$retention == 0.7,1],
-                                                     Feasible[Feasible$retention == 0.8,1],
-                                                     Feasible[Feasible$retention == 0.9,1]),
-                                  F_recruitmentpt = c(Feasible[Feasible$retention == 0.5,2],
-                                                      Feasible[Feasible$retention == 0.6,2],
-                                                      Feasible[Feasible$retention == 0.7,2],
-                                                      Feasible[Feasible$retention == 0.8,2],
-                                                      Feasible[Feasible$retention == 0.9,2]))
-    
-    results$Feasible <- Feasible_points
-    } else if(Finput == "rate") {
-    
-    Feasible_points <- Feasible[Feasible$rate == Fvalue,]
-    rownames(Feasible_points) <- NULL
-    results$Feasible <- Feasible_points
-    } else if(Finput == "retention") {
-    
-    Feasible_points <- Feasible[Feasible$retention == Fvalue,]
-    rownames(Feasible_points) <- NULL
-    results$Feasible <- Feasible_points
-    
-  }
-
-  
-  if (!is.null(infeasible_n)){
-    infeasible_n <- ceiling(infeasible_n/retention)
-    Infeasible <- data.frame(retention, rate = infeasible_n/rec_window)
-    
-    if (is.null(Iinput)){
-    Infeasible_points <- data.frame(I_retentionpt = c(Infeasible[Infeasible$retention == 0.45,1],
-                                                    Infeasible[Infeasible$retention == 0.5,1],
-                                                    Infeasible[Infeasible$retention == 0.55,1],
-                                                    Infeasible[Infeasible$retention == 0.6,1],
-                                                    Infeasible[Infeasible$retention == 0.65,1],
-                                                    Infeasible[Infeasible$retention == 0.7,1],
-                                                    Infeasible[Infeasible$retention == 0.75,1],
-                                                    Infeasible[Infeasible$retention == 0.8,1],
-                                                    Infeasible[Infeasible$retention == 0.85,1],
-                                                    Infeasible[Infeasible$retention == 0.9,1]),
-                                  I_recruitmentpt = c(Infeasible[Infeasible$retention == 0.45,2],
-                                                    Infeasible[Infeasible$retention == 0.5,2],
-                                                    Infeasible[Infeasible$retention == 0.55,2],
-                                                    Infeasible[Infeasible$retention == 0.6,2],
-                                                    Infeasible[Infeasible$retention == 0.65,2],
-                                                    Infeasible[Infeasible$retention == 0.7,2],
-                                                    Infeasible[Infeasible$retention == 0.75,2],
-                                                    Infeasible[Infeasible$retention == 0.8,2],
-                                                    Infeasible[Infeasible$retention == 0.85,2],
-                                                    Infeasible[Infeasible$retention == 0.9,2]))
-      
-    results$Infeasible <- Infeasible_points
-    } else if(Iinput == "rate") {
-      
-      Infeasible_points <- Infeasible[Infeasible$rate == Ivalue,]
-      rownames(Infeasible_points) <- NULL
-      results$Infeasible <- Infeasible_points
-    } else if(Iinput == "retention") {
-      
-      Infeasible_points <- Infeasible[Infeasible$retention == Ivalue,]
-      rownames(Infeasible_points) <- NULL
-      results$Infeasible <- Infeasible_points
-      
-    }
-  }
-  if (!is.null(infeasible_enrollable)){
-    Infeasible <- data.frame(retention, rate = definitive_n/infeasible_delay)
-    
-    if (is.null(Iinput)){
-      Infeasible_points <- data.frame(I_retentionpt = c(Infeasible[Infeasible$retention == 0.45,1],
-                                                        Infeasible[Infeasible$retention == 0.5,1],
-                                                        Infeasible[Infeasible$retention == 0.55,1],
-                                                        Infeasible[Infeasible$retention == 0.6,1],
-                                                        Infeasible[Infeasible$retention == 0.65,1],
-                                                        Infeasible[Infeasible$retention == 0.7,1],
-                                                        Infeasible[Infeasible$retention == 0.75,1],
-                                                        Infeasible[Infeasible$retention == 0.8,1],
-                                                        Infeasible[Infeasible$retention == 0.85,1],
-                                                        Infeasible[Infeasible$retention == 0.9,1]),
-                                      I_recruitmentpt = c(Infeasible[Infeasible$retention == 0.45,2],
-                                                          Infeasible[Infeasible$retention == 0.5,2],
-                                                          Infeasible[Infeasible$retention == 0.55,2],
-                                                          Infeasible[Infeasible$retention == 0.6,2],
-                                                          Infeasible[Infeasible$retention == 0.65,2],
-                                                          Infeasible[Infeasible$retention == 0.7,2],
-                                                          Infeasible[Infeasible$retention == 0.75,2],
-                                                          Infeasible[Infeasible$retention == 0.8,2],
-                                                          Infeasible[Infeasible$retention == 0.85,2],
-                                                          Infeasible[Infeasible$retention == 0.9,2]))
-      
-      results$Infeasible <- Infeasible_points
-    } else if(Iinput == "rate") {
-      
-      Infeasible_points <- Infeasible[Infeasible$rate == Ivalue,]
-      rownames(Infeasible_points) <- NULL
-      results$Infeasible <- Infeasible_points
-    } else if(Iinput == "retention") {
-      
-      Infeasible_points <- Infeasible[Infeasible$retention == Ivalue,]
-      rownames(Infeasible_points) <- NULL
-      results$Infeasible <- Infeasible_points
-      
-    }
-  }
-  
-  results
-  
-  } else if (recmeasure == "proportion"){
-    
-    props <- definitive_n/enrollable
-    Feasible <- data.frame(retention, proportion = props )
+    Feasible <- data.frame(retention, rate = definitive_n/rec_window)
     
     if (is.null(Finput)){
       
@@ -150,24 +61,22 @@ jfspoints <- function(definitive_n = NULL, rec_window = NULL,
                                                         Feasible[Feasible$retention == 0.9,2]))
       
       results$Feasible <- Feasible_points
-    } else if(Finput == "proportion") {
+    } else if(Finput == "rate") {
       
-      Feasible_points <- Feasible[Feasible$proportion == Fvalue,]
-      rownames(Feasible_points) <- NULL
+      Feasible_points <- Feasible[which.min(abs(Feasible$rate - Fvalue)),]
+              rownames(Feasible_points) <- NULL
       results$Feasible <- Feasible_points
     } else if(Finput == "retention") {
       
-      Feasible_points <- Feasible[Feasible$retention == Fvalue,]
+      Feasible_points <-Feasible[which.min(abs(Feasible$retention - Fvalue)),]
       rownames(Feasible_points) <- NULL
       results$Feasible <- Feasible_points
       
     }
     
     
-    if (!is.null(infeasible_delay)){
-      
-      props <- definitive_n/infeasible_enrollable
-      Infeasible <- data.frame(retention, proportion = props)
+    if (!is.null(infeasible_n)){
+      Infeasible <- data.frame(retention, rate = infeasible_n/rec_window)
       
       if (is.null(Iinput)){
         Infeasible_points <- data.frame(I_retentionpt = c(Infeasible[Infeasible$retention == 0.45,1],
@@ -194,12 +103,126 @@ jfspoints <- function(definitive_n = NULL, rec_window = NULL,
         results$Infeasible <- Infeasible_points
       } else if(Iinput == "rate") {
         
-        Infeasible_points <- Infeasible[Infeasible$rate == Ivalue,]
+        Infeasible_points <- Infeasible[which.min(abs(Infeasible$rate - Ivalue)),]
         rownames(Infeasible_points) <- NULL
         results$Infeasible <- Infeasible_points
       } else if(Iinput == "retention") {
         
-        Infeasible_points <- Infeasible[Infeasible$retention == Ivalue,]
+        Infeasible_points <- Infeasible[which.min(abs(Infeasible$retention - Ivalue)),]
+        rownames(Infeasible_points) <- NULL
+        results$Infeasible <- Infeasible_points
+        
+      }
+    }
+    if (!is.null(infeasible_delay)){
+      Infeasible <- data.frame(retention, rate = definitive_n/infeasible_delay)
+      
+      if (is.null(Iinput)){
+        Infeasible_points <- data.frame(I_retentionpt = c(Infeasible[Infeasible$retention == 0.45,1],
+                                                          Infeasible[Infeasible$retention == 0.5,1],
+                                                          Infeasible[Infeasible$retention == 0.55,1],
+                                                          Infeasible[Infeasible$retention == 0.6,1],
+                                                          Infeasible[Infeasible$retention == 0.65,1],
+                                                          Infeasible[Infeasible$retention == 0.7,1],
+                                                          Infeasible[Infeasible$retention == 0.75,1],
+                                                          Infeasible[Infeasible$retention == 0.8,1],
+                                                          Infeasible[Infeasible$retention == 0.85,1],
+                                                          Infeasible[Infeasible$retention == 0.9,1]),
+                                        I_recruitmentpt = c(Infeasible[Infeasible$retention == 0.45,2],
+                                                            Infeasible[Infeasible$retention == 0.5,2],
+                                                            Infeasible[Infeasible$retention == 0.55,2],
+                                                            Infeasible[Infeasible$retention == 0.6,2],
+                                                            Infeasible[Infeasible$retention == 0.65,2],
+                                                            Infeasible[Infeasible$retention == 0.7,2],
+                                                            Infeasible[Infeasible$retention == 0.75,2],
+                                                            Infeasible[Infeasible$retention == 0.8,2],
+                                                            Infeasible[Infeasible$retention == 0.85,2],
+                                                            Infeasible[Infeasible$retention == 0.9,2]))
+        
+        results$Infeasible <- Infeasible_points
+      } else if(Iinput == "rate") {
+        
+        Infeasible_points <- Infeasible[which.min(abs(Infeasible$rate - Ivalue)),]
+        rownames(Infeasible_points) <- NULL
+        results$Infeasible <- Infeasible_points
+      } else if(Iinput == "retention") {
+        
+        Infeasible_points <-  Infeasible[which.min(abs(Infeasible$retention - Ivalue)),]
+        rownames(Infeasible_points) <- NULL
+        results$Infeasible <- Infeasible_points
+        
+      }
+    }
+    
+    results
+    
+  } else if (recmeasure == "proportion"){
+    
+    props <- definitive_n/enrollable
+    Feasible <- data.frame(retention, proportion = props )
+    Feasible <- Feasible[Feasible$proportion <= 1, ]
+    if (is.null(Finput)){
+      
+      Feasible_points <- data.frame(F_retentionpt = c(Feasible[Feasible$retention == 0.5,1],
+                                                      Feasible[Feasible$retention == 0.6,1],
+                                                      Feasible[Feasible$retention == 0.7,1],
+                                                      Feasible[Feasible$retention == 0.8,1],
+                                                      Feasible[Feasible$retention == 0.9,1]),
+                                    F_recruitmentpt = c(Feasible[Feasible$retention == 0.5,2],
+                                                        Feasible[Feasible$retention == 0.6,2],
+                                                        Feasible[Feasible$retention == 0.7,2],
+                                                        Feasible[Feasible$retention == 0.8,2],
+                                                        Feasible[Feasible$retention == 0.9,2]))
+      
+      results$Feasible <- Feasible_points
+    } else if(Finput == "proportion") {
+      Feasible_points <- Feasible[which.min(abs(Feasible$proportion - Fvalue)),]
+      rownames(Feasible_points) <- NULL
+      results$Feasible <- Feasible_points
+    } else if(Finput == "retention") {
+      
+      Feasible_points <- Feasible[which.min(abs(Feasible$retention - Fvalue)),]
+      rownames(Feasible_points) <- NULL
+      results$Feasible <- Feasible_points
+      
+    }
+    
+    
+    if (!is.null(infeasible_n)){
+      
+      props <- infeasible_n/enrollable
+      Infeasible <- data.frame(retention, proportion = props)
+      Infeasible <- Infeasible[Infeasible$proportion <= 1, ]
+      if (is.null(Iinput)){
+        Infeasible_points <- data.frame(I_retentionpt = c(Infeasible[Infeasible$retention == 0.45,1],
+                                                          Infeasible[Infeasible$retention == 0.5,1],
+                                                          Infeasible[Infeasible$retention == 0.55,1],
+                                                          Infeasible[Infeasible$retention == 0.6,1],
+                                                          Infeasible[Infeasible$retention == 0.65,1],
+                                                          Infeasible[Infeasible$retention == 0.7,1],
+                                                          Infeasible[Infeasible$retention == 0.75,1],
+                                                          Infeasible[Infeasible$retention == 0.8,1],
+                                                          Infeasible[Infeasible$retention == 0.85,1],
+                                                          Infeasible[Infeasible$retention == 0.9,1]),
+                                        I_recruitmentpt = c(Infeasible[Infeasible$retention == 0.45,2],
+                                                            Infeasible[Infeasible$retention == 0.5,2],
+                                                            Infeasible[Infeasible$retention == 0.55,2],
+                                                            Infeasible[Infeasible$retention == 0.6,2],
+                                                            Infeasible[Infeasible$retention == 0.65,2],
+                                                            Infeasible[Infeasible$retention == 0.7,2],
+                                                            Infeasible[Infeasible$retention == 0.75,2],
+                                                            Infeasible[Infeasible$retention == 0.8,2],
+                                                            Infeasible[Infeasible$retention == 0.85,2],
+                                                            Infeasible[Infeasible$retention == 0.9,2]))
+        
+        results$Infeasible <- Infeasible_points
+      } else if(Iinput == "proportion") {
+        Infeasible_points <- Infeasible[which.min(abs(Infeasible$proportion - Ivalue)),]
+        rownames(Infeasible_points) <- NULL
+        results$Infeasible <- Infeasible_points
+      } else if(Iinput == "retention") {
+        
+        Infeasible_points <-Infeasible[which.min(abs(Infeasible$retention - Ivalue)),]
         rownames(Infeasible_points) <- NULL
         results$Infeasible <- Infeasible_points
         
